@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Measurement Plan Builder · MKT3252</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --nav:    #312E81; --nav-2:#3730A3;
+  --violet: #5B21B6; --violet-lt:#EDE9FE; --violet-md:#C4B5FD;
+  --bg:     #FAFAFA; --white:#FFFFFF;
+  --border: #E2E8F0; --border-lt:#F1F5F9;
+  --ink:    #0F172A; --ink-2:#1E293B; --ink-3:#64748B; --ink-4:#94A3B8;
+  --lead-c: #2563EB; --lead-lt:#EFF6FF; --lead-md:#BFDBFE;
+  --lag-c:  #15803D; --lag-lt:#F0FDF4;  --lag-md:#86EFAC;
+  --van-c:  #DC2626; --van-lt:#FEF2F2;  --van-md:#FECACA;
+  --eng-c:  #D97706; --eng-lt:#FFFBEB;  --eng-md:#FDE68A;
+  --pro-c:var(--lead-c); --pro-lt:var(--lead-lt); --pro-md:var(--lead-md);
+  --suc-c:var(--lag-c);  --suc-lt:var(--lag-lt);  --suc-md:var(--lag-md);
+  --strong-c:#15803D; --strong-bg:#F0FDF4; --strong-bdr:#86EFAC;
+  --dev-c:   #B45309; --dev-bg:#FFFBEB;   --dev-bdr:#FDE68A;
+  --weak-c:  #DC2626; --weak-bg:#FEF2F2;  --weak-bdr:#FECACA;
+  --r:12px; --r-sm:8px;
+  --sh: 0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.06);
+  --sh-lg: 0 4px 8px rgba(0,0,0,.06),0 16px 44px rgba(0,0,0,.09);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:14px;line-height:1.6}
+
+/* ── NAV ── */
+.nav{background:var(--nav);height:52px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:300;box-shadow:0 2px 8px rgba(49,46,129,.45)}
+.nav-uni{font-size:13px;font-weight:800;color:#fff;letter-spacing:.02em}
+.nav-r{display:flex;align-items:center;gap:8px}
+.nav-course{font-size:11px;color:rgba(255,255,255,.45)}
+.nav-tag{font-size:11px;font-weight:700;background:rgba(255,255,255,.1);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.18);padding:3px 10px;border-radius:20px}
+
+/* ── HERO ── */
+.hero{background:var(--white);border-bottom:1px solid var(--border);padding:22px 24px}
+.hero-inner{max-width:1020px;margin:0 auto}
+.act-badge{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--violet);margin-bottom:7px}
+.act-badge::before{content:'';width:18px;height:2px;background:var(--violet);border-radius:1px}
+.hero-title{font-size:clamp(20px,3.5vw,26px);font-weight:900;color:var(--ink);margin-bottom:5px;line-height:1.15}
+.hero-desc{font-size:13px;color:var(--ink-3);max-width:580px;line-height:1.65}
+.hero-scenario{margin-top:13px;padding:12px 16px;background:var(--violet-lt);border-left:3px solid var(--violet);border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:12px;color:var(--ink-2);line-height:1.65;max-width:640px}
+.hero-scenario strong{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid}
+.leg-lead{background:var(--lead-lt);border-color:var(--lead-md);color:var(--lead-c)}
+.leg-lag{background:var(--lag-lt);border-color:var(--lag-md);color:var(--lag-c)}
+.leg-eng{background:var(--eng-lt);border-color:var(--eng-md);color:var(--eng-c)}
+.leg-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+
+/* ── PAGE ── */
+.page{max-width:1020px;margin:0 auto;padding:20px 18px 60px}
+
+/* ── ASSIGNMENT TRAY ── */
+.assign-tray{background:var(--white);border-radius:var(--r);border:1.5px solid var(--border);box-shadow:var(--sh);padding:16px 20px;margin-bottom:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:560px){.assign-tray{grid-template-columns:1fr}}
+.tray-slot{border:2px dashed var(--border);border-radius:var(--r-sm);padding:11px 14px;min-height:68px;transition:all .2s}
+.tray-slot.filled-pro{border-style:solid;border-color:var(--lead-md);background:var(--lead-lt)}
+.tray-slot.filled-suc{border-style:solid;border-color:var(--lag-md);background:var(--lag-lt)}
+.tray-slot.filled-van{border-style:solid;border-color:var(--van-md);background:var(--van-lt)}
+.ts-role{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;margin-bottom:4px}
+.tray-slot.filled-pro .ts-role{color:var(--lead-c)}
+.tray-slot.filled-suc .ts-role{color:var(--lag-c)}
+.tray-slot.filled-van .ts-role{color:var(--van-c)}
+.ts-role-empty{color:var(--ink-4)}
+.ts-metric{font-size:13px;font-weight:700;color:var(--ink);line-height:1.3}
+.ts-empty-label{font-size:12px;color:var(--ink-4);font-style:italic}
+
+/* ── METRIC CARDS ── */
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-4);margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
+@media(max-width:600px){.metric-grid{grid-template-columns:1fr}}
+
+.metric-card{
+  background:var(--white);border-radius:var(--r);border:1.5px solid var(--border);
+  box-shadow:var(--sh);padding:0;overflow:hidden;transition:all .2s;
+}
+.metric-card.mc-pro{border-color:var(--lead-md);box-shadow:0 0 0 2px var(--lead-lt),var(--sh)}
+.metric-card.mc-suc{border-color:var(--lag-md);box-shadow:0 0 0 2px var(--lag-lt),var(--sh)}
+.metric-card.mc-van{border-color:var(--van-md);box-shadow:0 0 0 2px var(--van-lt),var(--sh)}
+
+.mc-stripe{height:4px;width:100%;transition:background .2s}
+.mc-stripe.lead{background:var(--lead-c)}
+.mc-stripe.lag{background:var(--lag-c)}
+.mc-stripe.eng{background:var(--eng-c)}
+
+.mc-body{padding:12px 14px 10px}
+.mc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:5px}
+.mc-name{font-size:13px;font-weight:800;color:var(--ink);line-height:1.3;flex:1}
+.mc-type{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:2px 7px;border-radius:20px;flex-shrink:0}
+.mc-type.lead{background:var(--lead-lt);color:var(--lead-c)}
+.mc-type.lag{background:var(--lag-lt);color:var(--lag-c)}
+.mc-type.eng{background:var(--eng-lt);color:var(--eng-c)}
+.mc-desc{font-size:11px;color:var(--ink-4);line-height:1.45;margin-bottom:10px}
+.mc-role-badge{display:none;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-bottom:8px}
+.mc-pro .mc-role-badge{display:inline-block;background:var(--lead-lt);color:var(--lead-c);border:1px solid var(--lead-md)}
+.mc-suc .mc-role-badge{display:inline-block;background:var(--lag-lt);color:var(--lag-c);border:1px solid var(--lag-md)}
+.mc-van .mc-role-badge{display:inline-block;background:var(--van-lt);color:var(--van-c);border:1px solid var(--van-md)}
+
+.mc-btns{display:flex;gap:5px;flex-wrap:wrap}
+.mc-btn{
+  padding:5px 11px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;
+  border:1.5px solid var(--border);background:var(--bg);color:var(--ink-3);
+  transition:all .18s;font-family:inherit;
+}
+.mc-btn:hover{border-color:var(--ink-3);color:var(--ink)}
+.mc-btn-pro:hover,.mc-btn-pro.active{border-color:var(--lead-c);background:var(--lead-lt);color:var(--lead-c)}
+.mc-btn-suc:hover,.mc-btn-suc.active{border-color:var(--lag-c);background:var(--lag-lt);color:var(--lag-c)}
+.mc-btn-van:hover,.mc-btn-van.active{border-color:var(--van-c);background:var(--van-lt);color:var(--van-c)}
+
+/* ── PLAN DETAILS ── */
+.plan-details{background:var(--white);border-radius:var(--r);border:1.5px solid var(--border);box-shadow:var(--sh);overflow:hidden;margin-bottom:18px}
+.pd-hdr{background:var(--nav);padding:12px 20px}
+.pd-title{font-size:13px;font-weight:800;color:#fff}
+.pd-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:1px}
+.pd-body{padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+
+.pd-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.pd-row{grid-template-columns:1fr}}
+
+.pd-field{}
+.pd-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-3);margin-bottom:7px;display:block}
+.pd-hint{font-size:11px;color:var(--ink-4);line-height:1.55;margin-bottom:7px}
+
+/* Target input */
+.target-wrap{display:flex;align-items:center;gap:0;border:1.5px solid var(--border);border-radius:var(--r-sm);overflow:hidden;transition:border-color .18s;max-width:200px}
+.target-wrap:focus-within{border-color:var(--violet)}
+.target-pfx{padding:0 12px;background:var(--border-lt);color:var(--ink-3);font-size:13px;font-weight:700;height:40px;display:flex;align-items:center;border-right:1px solid var(--border);flex-shrink:0}
+.target-input{border:none;outline:none;height:40px;padding:0 12px;font-size:15px;font-weight:800;color:var(--ink);font-family:inherit;width:100%;background:var(--white)}
+.target-input::-webkit-inner-spin-button,.target-input::-webkit-outer-spin-button{-webkit-appearance:none}
+.target-suffix{padding:0 12px;color:var(--ink-3);font-size:12px;height:40px;display:flex;align-items:center;border-left:1px solid var(--border);white-space:nowrap;flex-shrink:0;background:var(--border-lt)}
+
+/* Frequency buttons */
+.freq-btns{display:flex;gap:6px;flex-wrap:wrap}
+.freq-btn{
+  padding:8px 16px;border:1.5px solid var(--border);border-radius:var(--r-sm);
+  font-size:12px;font-weight:700;cursor:pointer;transition:all .18s;font-family:inherit;
+  background:var(--white);color:var(--ink-3);
+}
+.freq-btn:hover:not(.fb-active){border-color:var(--ink-3);color:var(--ink)}
+.freq-btn.fb-active{border-color:var(--nav);background:var(--violet-lt);color:var(--nav);font-weight:800}
+
+/* Decision rule cards */
+.decision-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:500px){.decision-cards{grid-template-columns:1fr}}
+.dc-card{
+  border:1.5px solid var(--border);border-radius:var(--r-sm);padding:11px 13px;
+  cursor:pointer;transition:all .18s;background:var(--white);
+  display:flex;align-items:flex-start;gap:9px;
+}
+.dc-card:hover:not(.dc-active){border-color:var(--nav)}
+.dc-card.dc-active{border-color:var(--nav);background:var(--violet-lt)}
+.dc-radio{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;margin-top:2px;transition:all .18s}
+.dc-card.dc-active .dc-radio{border-color:var(--nav);background:var(--nav);display:flex;align-items:center;justify-content:center}
+.dc-card.dc-active .dc-radio::after{content:'';width:5px;height:5px;border-radius:50%;background:#fff}
+.dc-text{font-size:12px;font-weight:600;color:var(--ink);line-height:1.4}
+.dc-card.dc-active .dc-text{color:var(--nav)}
+
+/* ── ETHICAL CHECK ── */
+.ethics-card{background:var(--white);border-radius:var(--r);border:1.5px solid var(--border);box-shadow:var(--sh);overflow:hidden;margin-bottom:18px}
+.ec-hdr{background:linear-gradient(135deg,var(--violet),var(--nav));padding:12px 20px}
+.ec-title{font-size:13px;font-weight:800;color:#fff}
+.ec-sub{font-size:11px;color:rgba(255,255,255,.55);margin-top:1px}
+.ec-body{padding:16px 20px}
+.ec-instr{font-size:12px;color:var(--ink-3);margin-bottom:14px;padding:9px 12px;background:var(--violet-lt);border-radius:var(--r-sm);border-left:3px solid var(--violet);line-height:1.65}
+.ethics-list{display:flex;flex-direction:column;gap:8px}
+.eth-item{
+  border:1.5px solid var(--border);border-radius:var(--r-sm);padding:11px 14px;
+  cursor:pointer;transition:all .18s;display:flex;align-items:flex-start;gap:11px;background:var(--white);
+}
+.eth-item:hover:not(.eth-checked){border-color:var(--violet)}
+.eth-item.eth-checked{border-color:var(--lag-md);background:var(--lag-lt)}
+.eth-box{
+  width:20px;height:20px;border-radius:5px;border:1.5px solid var(--border);
+  background:var(--border-lt);display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:11px;font-weight:900;margin-top:1px;transition:all .18s;
+}
+.eth-item.eth-checked .eth-box{border-color:var(--lag-c);background:var(--lag-c);color:#fff}
+.eth-text{font-size:13px;color:var(--ink-2);line-height:1.5;flex:1}
+.eth-principle{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-4);margin-bottom:2px}
+.eth-item.eth-checked .eth-text{color:var(--lag-c)}
+.eth-item.eth-checked .eth-principle{color:var(--lag-c)}
+
+/* ── ACTIONS ── */
+.action-bar{background:var(--white);border-radius:var(--r);border:1.5px solid var(--border);box-shadow:var(--sh);padding:16px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.btn-build{flex:1;min-width:200px;padding:13px 24px;background:var(--nav);color:#fff;font-size:14px;font-weight:800;border:none;border-radius:var(--r-sm);cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-build:hover{background:var(--nav-2);box-shadow:0 4px 14px rgba(49,46,129,.35);transform:translateY(-1px)}
+.btn-reset{padding:13px 20px;background:var(--bg);color:var(--ink-3);border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-reset:hover{background:var(--border-lt)}
+
+/* ── RESULTS ── */
+.result-card{background:var(--white);border-radius:var(--r);border:2px solid;box-shadow:var(--sh-lg);overflow:hidden;display:none;animation:popUp .35s ease}
+.result-card.show{display:block}
+@keyframes popUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.result-card.rc-s{border-color:var(--strong-bdr)}
+.result-card.rc-d{border-color:var(--dev-bdr)}
+.result-card.rc-w{border-color:var(--weak-bdr)}
+
+.rc-banner{display:flex;align-items:center;gap:18px;padding:20px 24px}
+.rc-s .rc-banner{background:var(--strong-bg)}.rc-d .rc-banner{background:var(--dev-bg)}.rc-w .rc-banner{background:var(--weak-bg)}
+.rbc-icon{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.rc-s .rbc-icon{background:#DCFCE7}.rc-d .rbc-icon{background:#FEF3C7}.rc-w .rbc-icon{background:#FEE2E2}
+.rbc-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}
+.rc-s .rbc-tag{color:var(--strong-c)}.rc-d .rbc-tag{color:var(--dev-c)}.rc-w .rbc-tag{color:var(--weak-c)}
+.rbc-verdict{font-size:20px;font-weight:900;color:var(--ink);line-height:1.15}
+
+/* Plan preview in results */
+.plan-preview{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1.5px solid var(--border-lt)}
+@media(max-width:500px){.plan-preview{grid-template-columns:1fr}}
+.pp-cell{padding:12px 16px;border-right:1px solid var(--border-lt)}
+.pp-cell:last-child{border-right:none}
+.pp-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-4);margin-bottom:3px}
+.pp-val{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:2px}
+.pp-note{font-size:11px;color:var(--ink-4)}
+
+/* Feedback items */
+.fb-section{padding:16px 22px;border-bottom:1.5px solid var(--border-lt)}
+.fb-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-4);margin-bottom:10px}
+.fb-items{display:flex;flex-direction:column;gap:9px}
+.fb-item{display:flex;align-items:flex-start;gap:11px;padding:11px 14px;border-radius:var(--r-sm);border:1.5px solid}
+.fbi-strong{background:var(--strong-bg);border-color:var(--strong-bdr)}
+.fbi-dev{background:var(--dev-bg);border-color:var(--dev-bdr)}
+.fbi-weak{background:var(--weak-bg);border-color:var(--weak-bdr)}
+.fb-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+.fb-content{}
+.fb-item-title{font-size:12px;font-weight:800;color:var(--ink);margin-bottom:2px}
+.fb-item-body{font-size:12px;color:var(--ink-2);line-height:1.65}
+.fb-item-body strong{color:var(--ink)}
+
+.plan-summary{background:var(--nav);border-radius:var(--r);padding:18px 22px}
+.ps-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:rgba(255,255,255,.45);margin-bottom:8px}
+.ps-body{font-size:13px;color:rgba(255,255,255,.8);line-height:1.75}
+.ps-body strong{color:#fff}
+
+.rc-actions{padding:14px 22px;background:var(--bg);border-top:1.5px solid var(--border-lt);display:flex;gap:10px;flex-wrap:wrap}
+.btn-revise{padding:11px 22px;background:var(--nav);color:#fff;font-size:13px;font-weight:800;border:none;border-radius:var(--r-sm);cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-revise:hover{background:var(--nav-2)}
+.btn-start-again{padding:11px 18px;background:var(--white);color:var(--ink-3);border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-start-again:hover{background:var(--bg)}
+
+.success-banner{background:linear-gradient(135deg,var(--strong-c),#047857);border-radius:var(--r);padding:16px 20px;display:none;animation:popUp .3s ease;margin-bottom:16px}
+.success-banner.show{display:flex;align-items:center;gap:14px}
+.sb-icon{font-size:32px;flex-shrink:0}
+.sb-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:rgba(255,255,255,.65);margin-bottom:3px}
+.sb-msg{font-size:15px;font-weight:800;color:#fff;line-height:1.3}
+</style>
+</head>
+<body>
+
+<nav class="nav" role="banner">
+  <span class="nav-uni">Nexford University</span>
+  <div class="nav-r">
+    <span class="nav-course">MKT3252 · Module 6</span>
+    <span class="nav-tag">Section 4</span>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="act-badge">Practice Activity</div>
+    <div class="hero-title">Measurement Plan Builder</div>
+    <div class="hero-desc">Build the evaluation section of a tactical marketing plan. Assign each metric a role, set a target, choose how often you will review, define a decision rule, and confirm your ethical measurement approach.</div>
+    <div class="hero-scenario"><strong>Scenario:</strong> A company has launched an online fitness coaching service. The campaign objective is to <strong>increase qualified trial sign-ups by 20% within three months</strong>. Build the measurement plan that will evaluate whether this objective is achieved.</div>
+    <div class="legend">
+      <span class="leg-item leg-lead"><span class="leg-dot"></span>Leading indicator — signals early progress</span>
+      <span class="leg-item leg-lag"><span class="leg-dot"></span>Lagging indicator — confirms final outcome</span>
+      <span class="leg-item leg-eng" style="background:var(--eng-lt);border-color:var(--eng-md);color:var(--eng-c)"><span class="leg-dot"></span>Engagement metric — context dependent</span>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- Assignment tray -->
+  <div class="assign-tray" id="assign-tray" aria-label="Current metric assignments">
+    <div class="tray-slot" id="tray-pro">
+      <div class="ts-role ts-role-empty">Progress metric</div>
+      <div class="ts-empty-label">Not yet selected</div>
+    </div>
+    <div class="tray-slot" id="tray-suc">
+      <div class="ts-role ts-role-empty">Success metric</div>
+      <div class="ts-empty-label">Not yet selected</div>
+    </div>
+    <div class="tray-slot" id="tray-van">
+      <div class="ts-role ts-role-empty">Vanity metric (avoid as primary)</div>
+      <div class="ts-empty-label">Not yet selected</div>
+    </div>
+  </div>
+
+  <!-- Metric cards -->
+  <div class="section-label">Step 1 — Assign roles to metrics</div>
+  <div class="metric-grid" id="metric-grid" aria-label="Metrics to assign"></div>
+
+  <!-- Plan details -->
+  <div class="section-label">Step 2 — Complete your measurement plan</div>
+  <div class="plan-details">
+    <div class="pd-hdr">
+      <div class="pd-title">Plan details</div>
+      <div class="pd-sub">Set a target, choose how often to review, and define what you will do if performance falls short</div>
+    </div>
+    <div class="pd-body">
+      <div class="pd-row">
+        <div class="pd-field">
+          <label class="pd-label" for="target-input">Target value for success metric</label>
+          <div class="pd-hint">Enter a number that reflects 20% growth. For example, if current monthly trial sign-ups are 100, a 20% increase would mean targeting 120 per month.</div>
+          <div class="target-wrap">
+            <span class="target-pfx">Target</span>
+            <input class="target-input" type="number" id="target-input" min="1" step="1" placeholder="e.g. 120" aria-label="Target number of qualified trial sign-ups"/>
+            <span class="target-suffix">trial sign-ups</span>
+          </div>
+        </div>
+        <div class="pd-field">
+          <label class="pd-label">Review frequency</label>
+          <div class="pd-hint">How often will the team review performance data during the three-month campaign?</div>
+          <div class="freq-btns" role="group" aria-label="Review frequency options">
+            <button class="freq-btn" data-freq="daily"    aria-pressed="false">Daily</button>
+            <button class="freq-btn" data-freq="weekly"   aria-pressed="false">Weekly</button>
+            <button class="freq-btn" data-freq="monthly"  aria-pressed="false">Monthly</button>
+            <button class="freq-btn" data-freq="campaign" aria-pressed="false">End of campaign only</button>
+          </div>
+        </div>
+      </div>
+      <div class="pd-field">
+        <label class="pd-label">Decision rule — if performance is below target</label>
+        <div class="pd-hint">Select the action the team will take if results fall short of the target during the review period.</div>
+        <div class="decision-cards" role="group" aria-label="Decision rule options" id="decision-cards">
+          <div class="dc-card" data-rule="pause" tabindex="0" role="radio" aria-checked="false">
+            <div class="dc-radio" aria-hidden="true"></div>
+            <div class="dc-text">Pause the campaign and wait for more data before making any changes</div>
+          </div>
+          <div class="dc-card" data-rule="revise" tabindex="0" role="radio" aria-checked="false">
+            <div class="dc-radio" aria-hidden="true"></div>
+            <div class="dc-text">Revise landing page messaging and improve email follow-up sequences</div>
+          </div>
+          <div class="dc-card" data-rule="raise" tabindex="0" role="radio" aria-checked="false">
+            <div class="dc-radio" aria-hidden="true"></div>
+            <div class="dc-text">Increase the target number to compensate for underperformance</div>
+          </div>
+          <div class="dc-card" data-rule="reallocate" tabindex="0" role="radio" aria-checked="false">
+            <div class="dc-radio" aria-hidden="true"></div>
+            <div class="dc-text">Reallocate budget to better-performing channels based on the data</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ethical check -->
+  <div class="section-label">Step 3 — Ethical measurement check</div>
+  <div class="ethics-card">
+    <div class="ec-hdr">
+      <div class="ec-title">Confirm your ethical measurement approach</div>
+      <div class="ec-sub">Ethical measurement means using data responsibly and making decisions you can explain</div>
+    </div>
+    <div class="ec-body">
+      <div class="ec-instr">Review each statement below. Tick each one to confirm your measurement plan meets that standard. A complete measurement plan should satisfy all four principles.</div>
+      <div class="ethics-list" id="ethics-list"></div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="action-bar">
+    <button class="btn-build" id="btn-build">Build My Measurement Plan →</button>
+    <button class="btn-reset" id="btn-reset">Reset</button>
+  </div>
+
+  <!-- Banners + results -->
+  <div class="success-banner" id="success-banner">
+    <div class="sb-icon">🏆</div>
+    <div>
+      <div class="sb-label">Measurement plan complete</div>
+      <div class="sb-msg">Strong plan — every choice connects to the objective and supports actionable decisions.</div>
+    </div>
+  </div>
+
+  <div class="result-card" id="result-card" aria-live="polite"></div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────
+const METRICS = [
+  {id:'visits',    name:'Website visits',          stripeClass:'lead', typeClass:'lead', typeLabel:'Leading',    desc:'Number of users who visit the coaching service website from any channel'},
+  {id:'signups',   name:'Email sign-ups',           stripeClass:'lead', typeClass:'lead', typeLabel:'Leading',    desc:'Number of visitors who subscribe for coaching updates or lead magnet offers'},
+  {id:'trial',     name:'Qualified trial sign-ups', stripeClass:'lag',  typeClass:'lag',  typeLabel:'Lagging',    desc:'Number of people who complete a verified registration for the free trial'},
+  {id:'likes',     name:'Social media likes',       stripeClass:'eng',  typeClass:'eng',  typeLabel:'Engagement', desc:'Total likes and reactions received on social media posts about the service'},
+  {id:'opens',     name:'Email opens',              stripeClass:'eng',  typeClass:'eng',  typeLabel:'Engagement', desc:'Number of times email campaigns were opened by recipients'},
+  {id:'revenue',   name:'Revenue',                  stripeClass:'lag',  typeClass:'lag',  typeLabel:'Lagging',    desc:'Total revenue generated from paid coaching service subscriptions'},
+  {id:'retention', name:'Customer retention rate',  stripeClass:'lag',  typeClass:'lag',  typeLabel:'Lagging',    desc:'Percentage of trial users who continue as paying customers after the trial period'},
+  {id:'webinars',  name:'Webinar registrations',    stripeClass:'lead', typeClass:'lead', typeLabel:'Leading',    desc:'Number of people who register for free coaching webinars or demos'}
+];
+
+const ETHICS_ITEMS = [
+  {id:'e1', principle:'Transparency in data collection',       text:'The data being collected is clearly connected to evaluating campaign performance — customers understand what is tracked and why.'},
+  {id:'e2', principle:'Relevance of performance metrics',      text:'The selected metrics directly support the trial sign-up objective and will guide decision-making throughout the campaign.'},
+  {id:'e3', principle:'Responsible use of analytics',          text:'Analytics results will be reviewed with broader business and customer context — automated reports will not replace professional judgment.'},
+  {id:'e4', principle:'Accountability for decisions',          text:'If performance data leads to budget changes or campaign adjustments, the reasoning can be clearly explained using evidence from this plan.'}
+];
+
+// Metric correctness logic
+const GOOD_PROGRESS = ['visits','signups','webinars'];
+const BEST_SUCCESS  = 'trial';
+const GOOD_SUCCESS  = ['trial','revenue','retention'];
+const VANITY_METRICS= ['likes','opens'];
+const GOOD_FREQ     = 'weekly';
+const GOOD_RULES    = ['revise','reallocate'];
+
+// State
+const metricRoles = {}; // id → 'pro'|'suc'|'van'
+const assignments = {pro:null, suc:null, van:null};
+let selectedFreq = null;
+let selectedRule = null;
+const ethicsChecked = new Set();
+
+// ─────────────────────────────────────────
+// BUILD UI
+// ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  buildMetricCards();
+  buildEthicsItems();
+  bindFreqButtons();
+  bindDecisionCards();
+  document.getElementById('btn-build').addEventListener('click', buildPlan);
+  document.getElementById('btn-reset').addEventListener('click', resetAll);
+});
+
+function buildMetricCards() {
+  const grid = document.getElementById('metric-grid');
+  METRICS.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'metric-card';
+    card.id = 'mc-'+m.id;
+    card.innerHTML = `
+      <div class="mc-stripe ${m.stripeClass}"></div>
+      <div class="mc-body">
+        <div class="mc-top">
+          <div class="mc-name">${m.name}</div>
+          <div class="mc-type ${m.typeClass}">${m.typeLabel}</div>
+        </div>
+        <div class="mc-desc">${m.desc}</div>
+        <div class="mc-role-badge" id="badge-${m.id}"></div>
+        <div class="mc-btns">
+          <button class="mc-btn mc-btn-pro" data-id="${m.id}" data-role="pro" aria-label="Set ${m.name} as progress metric">Progress metric</button>
+          <button class="mc-btn mc-btn-suc" data-id="${m.id}" data-role="suc" aria-label="Set ${m.name} as success metric">Success metric</button>
+          <button class="mc-btn mc-btn-van" data-id="${m.id}" data-role="van" aria-label="Mark ${m.name} as vanity metric">Vanity metric</button>
+        </div>
+      </div>`;
+    card.querySelectorAll('.mc-btn').forEach(btn => {
+      btn.addEventListener('click', () => assignMetric(m.id, btn.dataset.role));
+    });
+    grid.appendChild(card);
+  });
+}
+
+function buildEthicsItems() {
+  const list = document.getElementById('ethics-list');
+  ETHICS_ITEMS.forEach(e => {
+    const div = document.createElement('div');
+    div.className = 'eth-item';
+    div.id = 'ei-'+e.id;
+    div.setAttribute('role','checkbox');
+    div.setAttribute('aria-checked','false');
+    div.setAttribute('tabindex','0');
+    div.innerHTML = `<div class="eth-box" aria-hidden="true"></div><div class="eth-text"><div class="eth-principle">${e.principle}</div>${e.text}</div>`;
+    div.addEventListener('click', () => toggleEthics(e.id, div));
+    div.addEventListener('keydown', ev => { if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggleEthics(e.id,div);} });
+    list.appendChild(div);
+  });
+}
+
+function bindFreqButtons() {
+  document.querySelectorAll('.freq-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.freq-btn').forEach(b=>{b.classList.remove('fb-active');b.setAttribute('aria-pressed','false');});
+      btn.classList.add('fb-active'); btn.setAttribute('aria-pressed','true');
+      selectedFreq = btn.dataset.freq;
+    });
+  });
+}
+
+function bindDecisionCards() {
+  document.querySelectorAll('.dc-card').forEach(card => {
+    card.addEventListener('click', () => selectDecision(card));
+    card.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();selectDecision(card);} });
+  });
+}
+
+function selectDecision(card) {
+  document.querySelectorAll('.dc-card').forEach(c=>{c.classList.remove('dc-active');c.setAttribute('aria-checked','false');});
+  card.classList.add('dc-active'); card.setAttribute('aria-checked','true');
+  selectedRule = card.dataset.rule;
+}
+
+// ─────────────────────────────────────────
+// METRIC ASSIGNMENT
+// ─────────────────────────────────────────
+function assignMetric(id, role) {
+  // Clear previous assignment of this role
+  const prevId = assignments[role];
+  if(prevId) {
+    delete metricRoles[prevId];
+    updateCardState(prevId, null);
+  }
+  // Clear this metric's previous role
+  const prevRole = metricRoles[id];
+  if(prevRole && assignments[prevRole] === id) {
+    assignments[prevRole] = null;
+    updateTray(prevRole, null);
+  }
+  // Assign
+  assignments[role] = id;
+  metricRoles[id] = role;
+  updateCardState(id, role);
+  updateTray(role, id);
+}
+
+function updateCardState(id, role) {
+  const card = document.getElementById('mc-'+id);
+  const badge = document.getElementById('badge-'+id);
+  if(!card) return;
+  card.classList.remove('mc-pro','mc-suc','mc-van');
+  card.querySelectorAll('.mc-btn').forEach(b=>b.classList.remove('active'));
+  if(role) {
+    card.classList.add('mc-'+role);
+    const activeBtn = card.querySelector('.mc-btn-'+role);
+    if(activeBtn) activeBtn.classList.add('active');
+    const roleLabels = {pro:'✓ Progress metric',suc:'✓ Success metric',van:'⚠ Vanity metric'};
+    badge.textContent = roleLabels[role];
+  } else {
+    badge.textContent = '';
+  }
+}
+
+function updateTray(role, metricId) {
+  const tray = document.getElementById('tray-'+role);
+  const roleLabel = {pro:'Progress metric',suc:'Success metric',van:'Vanity metric (avoid as primary)'}[role];
+  const filled = {pro:'filled-pro',suc:'filled-suc',van:'filled-van'}[role];
+  tray.classList.remove('filled-pro','filled-suc','filled-van');
+  if(metricId) {
+    const m = METRICS.find(x=>x.id===metricId);
+    tray.classList.add(filled);
+    tray.innerHTML = `<div class="ts-role">${roleLabel}</div><div class="ts-metric">${m.name}</div>`;
+  } else {
+    tray.innerHTML = `<div class="ts-role ts-role-empty">${roleLabel}</div><div class="ts-empty-label">Not yet selected</div>`;
+  }
+}
+
+function toggleEthics(id, el) {
+  if(ethicsChecked.has(id)){
+    ethicsChecked.delete(id);
+    el.classList.remove('eth-checked');
+    el.setAttribute('aria-checked','false');
+    el.querySelector('.eth-box').textContent='';
+  } else {
+    ethicsChecked.add(id);
+    el.classList.add('eth-checked');
+    el.setAttribute('aria-checked','true');
+    el.querySelector('.eth-box').textContent='✓';
+  }
+}
+
+// ─────────────────────────────────────────
+// BUILD PLAN (check)
+// ─────────────────────────────────────────
+function buildPlan() {
+  const proId  = assignments.pro;
+  const sucId  = assignments.suc;
+  const vanId  = assignments.van;
+  const target = parseInt(document.getElementById('target-input').value)||0;
+  const freq   = selectedFreq;
+  const rule   = selectedRule;
+  const ethics = ethicsChecked.size;
+
+  let score = 0;
+  const fbItems = [];
+
+  // Progress metric
+  if(!proId) {
+    fbItems.push({cls:'fbi-dev',icon:'⚠️',title:'Progress metric not selected',body:'A measurement plan must include at least one metric that shows early progress toward the objective. Leading indicators such as website visits, email sign-ups, or webinar registrations provide evidence that the campaign is moving in the right direction before final results arrive.'});
+  } else if(GOOD_PROGRESS.includes(proId)) {
+    score++;
+    const m = METRICS.find(x=>x.id===proId);
+    fbItems.push({cls:'fbi-strong',icon:'✓',title:'Strong progress metric: '+m.name,body:`${m.name} is a leading indicator — it provides early evidence that the campaign is generating the type of activity that should lead to trial sign-ups. Monitoring this metric during the campaign allows the team to identify underperformance early enough to make adjustments.`});
+  } else if(VANITY_METRICS.includes(proId)) {
+    fbItems.push({cls:'fbi-weak',icon:'✕',title:'Vanity metric used as progress metric',body:METRICS.find(x=>x.id===proId).name+' is an engagement metric that may look encouraging but is not directly connected to the trial sign-up objective. A stronger progress metric — such as website visits, email sign-ups, or webinar registrations — would provide more actionable early evidence.'});
+  } else {
+    fbItems.push({cls:'fbi-dev',icon:'~',title:'Progress metric selection',body:METRICS.find(x=>x.id===proId).name+' is a lagging indicator — it confirms a final result rather than signalling early progress. For a progress metric, leading indicators such as website visits, email sign-ups, or webinar registrations work better because they update frequently and guide early decisions.'});
+  }
+
+  // Success metric
+  if(!sucId) {
+    fbItems.push({cls:'fbi-dev',icon:'⚠️',title:'Success metric not selected',body:'Every measurement plan needs a metric that directly confirms whether the objective was achieved. For this campaign, the success metric should align directly with the goal of increasing qualified trial sign-ups by 20%.'});
+  } else if(sucId===BEST_SUCCESS) {
+    score++;
+    fbItems.push({cls:'fbi-strong',icon:'✓',title:'Correct success metric: Qualified trial sign-ups',body:'Qualified trial sign-ups is the metric most directly connected to the campaign objective. It measures the specific outcome the campaign was designed to achieve — not a proxy or a related but indirect measure. This is the right choice for confirming whether the 20% growth target was met.'});
+  } else if(GOOD_SUCCESS.includes(sucId)&&sucId!==BEST_SUCCESS) {
+    score += 0.5;
+    fbItems.push({cls:'fbi-dev',icon:'~',title:'Reasonable success metric — but not the strongest',body:METRICS.find(x=>x.id===sucId).name+' is a valid lagging indicator, but it is not the most direct measure of this objective. The strongest success metric for a qualified trial sign-up campaign is <strong>qualified trial sign-ups</strong> — because it directly confirms whether the specific 20% growth target was achieved.'});
+  } else if(VANITY_METRICS.includes(sucId)) {
+    fbItems.push({cls:'fbi-weak',icon:'✕',title:'Vanity metric used as success metric',body:METRICS.find(x=>x.id===sucId).name+' does not confirm whether the campaign objective was achieved. It may increase as a result of campaign activity, but it provides no direct evidence of trial sign-up growth. Choose a metric that directly measures the intended outcome.'});
+  } else {
+    fbItems.push({cls:'fbi-dev',icon:'~',title:'Success metric selection',body:'The metric selected does not directly confirm whether qualified trial sign-ups increased by 20%. The strongest success metric here is <strong>qualified trial sign-ups</strong> — it directly measures the stated objective rather than a related but indirect outcome.'});
+  }
+
+  // Vanity metric
+  if(!vanId) {
+    fbItems.push({cls:'fbi-dev',icon:'⚠️',title:'Vanity metric not identified',body:'A complete measurement plan identifies which metrics should not be used as the primary evidence of success. Social media likes and email opens are examples of metrics that may appear impressive without providing evidence that the trial sign-up objective is being met.'});
+  } else if(VANITY_METRICS.includes(vanId)) {
+    score++;
+    fbItems.push({cls:'fbi-strong',icon:'✓',title:'Correct: '+METRICS.find(x=>x.id===vanId).name+' identified as vanity metric',body:METRICS.find(x=>x.id===vanId).name+' is an engagement metric that tells you someone noticed the content — but not whether that interest led to a trial sign-up or any other intended outcome. Correctly identifying this helps protect the measurement plan from misleading conclusions.'});
+  } else {
+    fbItems.push({cls:'fbi-weak',icon:'✕',title:'Meaningful metric labelled as vanity',body:METRICS.find(x=>x.id===vanId)?.name+' is a meaningful indicator, not a vanity metric. Vanity metrics — such as social media likes and email opens — may look impressive but do not provide direct evidence of progress toward the trial sign-up objective.'});
+  }
+
+  // Target
+  if(!target||target<1) {
+    fbItems.push({cls:'fbi-dev',icon:'⚠️',title:'No target set',body:'A measurement plan without a specific target cannot confirm whether the objective was achieved. For a 20% growth objective, the target should reflect that growth rate applied to the current baseline number of qualified trial sign-ups.'});
+  } else if(target>0) {
+    score += 0.5;
+    fbItems.push({cls:'fbi-strong',icon:'✓',title:`Target set: ${target} qualified trial sign-ups`,body:`A specific target gives the team a clear definition of success. Ensure this number genuinely reflects 20% growth from the current baseline — for example, if current monthly sign-ups are 100, the target should be 120. Without this connection to the baseline, the target may not reflect the objective accurately.`});
+  }
+
+  // Frequency
+  if(!freq) {
+    fbItems.push({cls:'fbi-dev',icon:'⚠️',title:'Review frequency not selected',body:'Measurement without a defined review schedule is unlikely to be consistent. Choose how often the team will review data to ensure timely decisions can be made during the three-month campaign window.'});
+  } else if(freq===GOOD_FREQ) {
+    score++;
+    fbItems.push({cls:'fbi-strong',icon:'✓',title:'Weekly review selected',body:'A weekly review frequency is well-matched to a three-month campaign. It gives the team enough data to identify patterns without overreacting to day-to-day fluctuations — and creates enough review cycles to make meaningful adjustments before the campaign ends.'});
+  } else if(freq==='daily') {
+    fbItems.push({cls:'fbi-dev',icon:'~',title:'Daily review — consider weekly',body:'Daily reviews during a three-month campaign may generate noise rather than signal. Day-to-day fluctuations in metrics can lead to premature or unnecessary changes. Weekly reviews typically provide a better balance between timely action and statistical stability for a campaign of this length.'});
+  } else if(freq==='monthly') {
+    fbItems.push({cls:'fbi-dev',icon:'~',title:'Monthly review — may be too infrequent',body:'Monthly reviews in a three-month campaign give you only three data points before the campaign ends. If the first month underperforms, a monthly review leaves little time to identify the issue and make meaningful changes before the campaign closes. Weekly reviews allow earlier course correction.'});
+  } else {
+    fbItems.push({cls:'fbi-weak',icon:'✕',title:'End-of-campaign review only',body:'Reviewing performance only at the end of the campaign means decisions cannot be made during the campaign. Measurement supports decisions — not just reporting. If you wait until the campaign ends to review, there is no opportunity to adjust activities that are underperforming.'});
+  }
+
+  // Decision rule
+  if(!rule) {
+    fbItems.push({cls:'fbi-dev',icon:'⚠️',title:'No decision rule selected',body:'A measurement plan without a decision rule does not explain what happens when performance falls short. The purpose of measurement is to guide decisions — define what action will be taken so the team is prepared to respond rather than just observe.'});
+  } else if(GOOD_RULES.includes(rule)) {
+    score++;
+    const ruleText = rule==='revise' ? 'Revise landing page messaging and improve email follow-up' : 'Reallocate budget to better-performing channels';
+    fbItems.push({cls:'fbi-strong',icon:'✓',title:'Strong decision rule: '+ruleText,body:ruleText+' is an action-oriented decision rule — it describes a specific response to underperformance that addresses a likely cause of low trial sign-ups. Strong decision rules identify a concrete action, not a passive wait-and-see response.'});
+  } else if(rule==='pause') {
+    fbItems.push({cls:'fbi-weak',icon:'✕',title:'Weak decision rule: Pause and wait',body:'Pausing a campaign and waiting for more data without taking action is unlikely to improve performance within a three-month window. A strong decision rule identifies a specific action the team will take — such as revising messaging, improving sequences, or reallocating budget — not a passive response to underperformance.'});
+  } else {
+    fbItems.push({cls:'fbi-weak',icon:'✕',title:'Weak decision rule: Raising the target',body:'Increasing the target in response to underperformance does not address why performance is falling short — it only changes the definition of success. A strong decision rule identifies a specific action that will improve performance, such as refining messaging, improving conversion paths, or adjusting channel investment.'});
+  }
+
+  // Ethics
+  if(ethics===4) {
+    score++;
+    fbItems.push({cls:'fbi-strong',icon:'✓',title:'All four ethical measurement principles confirmed',body:'Confirming all four principles means the measurement plan is transparent, relevant, responsible, and accountable. Measurement should support decision-making that you can explain — not just produce numbers that look good in a report.'});
+  } else if(ethics>0) {
+    fbItems.push({cls:'fbi-dev',icon:'~',title:`${ethics} of 4 ethical principles confirmed`,body:'Complete all four principles to confirm the measurement plan meets the full ethical standard. Measurement without transparency, relevance, responsible interpretation, and accountability can produce misleading conclusions or unjustifiable decisions.'});
+  } else {
+    fbItems.push({cls:'fbi-dev',icon:'⚠️',title:'Ethical measurement check not completed',body:'The ethical measurement check confirms how performance data will be used responsibly. A measurement plan that ignores transparency, relevance, and accountability may perform well on paper but fail to build the trust and decision quality needed for long-term success.'});
+  }
+
+  // Total and level
+  const maxScore = 7;
+  const level = score>=6?'s':score>=3.5?'d':'w';
+  const levelLabel = score>=6?'Strong':'score>=3.5'?'Developing':'Needs revision';
+  const realLevel = score>=6?'Strong':score>=3.5?'Developing':'Needs revision';
+  const verdict = score>=6?'Well-constructed measurement plan':score>=3.5?'Good start — some gaps to address':'Significant measurement gaps identified';
+  const icon = score>=6?'✅':score>=3.5?'⚠️':'🔄';
+  const overline = `Measurement Plan — ${realLevel}`;
+
+  const fbHtml = fbItems.map(f=>`<div class="fb-item ${f.cls}"><div class="fb-icon">${f.icon}</div><div class="fb-content"><div class="fb-item-title">${f.title}</div><div class="fb-item-body">${f.body}</div></div></div>`).join('');
+
+  const proM  = proId  ? METRICS.find(x=>x.id===proId)?.name  : '—';
+  const sucM  = sucId  ? METRICS.find(x=>x.id===sucId)?.name  : '—';
+  const freqLabel = {daily:'Daily',weekly:'Weekly',monthly:'Monthly',campaign:'End of campaign'}[freq]||'—';
+
+  const card = document.getElementById('result-card');
+  card.className = 'result-card show rc-'+level;
+  card.innerHTML = `
+    <div class="rc-banner">
+      <div class="rbc-icon">${icon}</div>
+      <div><div class="rbc-tag">${overline}</div><div class="rbc-verdict">${verdict}</div></div>
+    </div>
+    <div class="plan-preview">
+      <div class="pp-cell"><div class="pp-label">Progress metric</div><div class="pp-val">${proM}</div><div class="pp-note">Leading indicator of early progress</div></div>
+      <div class="pp-cell"><div class="pp-label">Success metric</div><div class="pp-val">${sucM}</div><div class="pp-note">Confirms objective achieved</div></div>
+      <div class="pp-cell"><div class="pp-label">Review frequency</div><div class="pp-val">${freqLabel}</div><div class="pp-note">Target: ${target||'—'} trial sign-ups</div></div>
+    </div>
+    <div class="fb-section">
+      <div class="fb-title">Decision-by-decision feedback</div>
+      <div class="fb-items">${fbHtml}</div>
+    </div>
+    <div class="fb-section" style="border-bottom:none">
+      <div class="plan-summary">
+        <div class="ps-title">Why measurement must support decisions</div>
+        <div class="ps-body">A measurement plan that only tracks numbers without guiding action is a <strong>reporting plan, not a measurement plan</strong>. Effective measurement begins with the objective — every metric, target, review schedule, and decision rule must connect back to the specific outcome the campaign was designed to achieve. <strong>Leading indicators</strong> give the team early warning to adjust. <strong>Lagging indicators</strong> confirm whether the objective was met. <strong>Decision rules</strong> ensure that insights translate into action. And <strong>ethical measurement</strong> means those decisions can be explained, justified, and trusted by everyone involved.</div>
+      </div>
+    </div>
+    <div class="rc-actions">
+      <button class="btn-revise" id="btn-revise">Revise and try again</button>
+      <button class="btn-start-again" id="btn-start-again">Start over</button>
+    </div>`;
+
+  document.getElementById('btn-revise').addEventListener('click',()=>{
+    card.className='result-card';card.innerHTML='';
+    document.getElementById('metric-grid').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  document.getElementById('btn-start-again').addEventListener('click', resetAll);
+
+  const sb = document.getElementById('success-banner');
+  sb.className='success-banner'+(score>=6?' show':'');
+
+  card.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ─────────────────────────────────────────
+// RESET
+// ─────────────────────────────────────────
+function resetAll() {
+  // Metrics
+  ['pro','suc','van'].forEach(r=>{ assignments[r]=null; });
+  Object.keys(metricRoles).forEach(k=>delete metricRoles[k]);
+  METRICS.forEach(m=>{
+    updateCardState(m.id,null);
+    updateTray('pro',null);updateTray('suc',null);updateTray('van',null);
+  });
+  // Target
+  document.getElementById('target-input').value='';
+  // Frequency
+  selectedFreq=null;
+  document.querySelectorAll('.freq-btn').forEach(b=>{b.classList.remove('fb-active');b.setAttribute('aria-pressed','false');});
+  // Decision
+  selectedRule=null;
+  document.querySelectorAll('.dc-card').forEach(c=>{c.classList.remove('dc-active');c.setAttribute('aria-checked','false');});
+  // Ethics
+  ethicsChecked.clear();
+  ETHICS_ITEMS.forEach(e=>{
+    const el=document.getElementById('ei-'+e.id);
+    if(el){el.classList.remove('eth-checked');el.setAttribute('aria-checked','false');el.querySelector('.eth-box').textContent='';}
+  });
+  // Results
+  document.getElementById('result-card').className='result-card';
+  document.getElementById('result-card').innerHTML='';
+  document.getElementById('success-banner').className='success-banner';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
